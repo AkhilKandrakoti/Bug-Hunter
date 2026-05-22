@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bug Hunter: Code Rescue Mission</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ========== PARTICLE CANVAS ========== -->
+<canvas id="particleCanvas"></canvas>
+
+<!-- ========== SCANLINE OVERLAY ========== -->
+<div class="scanlines"></div>
+<div class="vignette"></div>
+
+<!-- ========== SCREEN: LANDING ========== -->
+<div id="screen-landing" class="screen active">
+  <div class="landing-bg-code" id="bgCode"></div>
+
+  <header class="landing-header">
+    <div class="logo-wrap">
+      <div class="logo-icon">
+        <svg viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="30,4 56,18 56,42 30,56 4,42 4,18" stroke="#00ff9d" stroke-width="2" fill="none" class="hex-outer"/>
+          <polygon points="30,12 48,22 48,38 30,48 12,38 12,22" stroke="#00b8ff" stroke-width="1.5" fill="none" class="hex-inner"/>
+          <text x="22" y="36" font-size="18" fill="#00ff9d" font-family="monospace">{'>'}</text>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-title">BUG HUNTER</div>
+        <div class="logo-sub">CODE RESCUE MISSION</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" id="btnSoundToggle" title="Toggle Sound">🔊</button>
+      <button class="icon-btn" id="btnThemeToggle" title="Toggle Theme">◑</button>
+    </div>
+  </header>
+
+  <main class="landing-main">
+    <div class="hero-section">
+      <div class="glitch-title" data-text="BUG HUNTER">BUG HUNTER</div>
+      <div class="hero-subtitle">
+        <span class="typewriter" id="heroTypewriter"></span><span class="cursor-blink">█</span>
+      </div>
+      <p class="hero-desc">The system is compromised. Bugs have infiltrated the codebase.<br/>Only the best debugger can save it. <span class="neon-text">Are you ready?</span></p>
+
+      <div class="difficulty-select">
+        <div class="diff-label">SELECT DIFFICULTY</div>
+        <div class="diff-buttons">
+          <button class="diff-btn active" data-diff="beginner">BEGINNER</button>
+          <button class="diff-btn" data-diff="intermediate">INTERMEDIATE</button>
+          <button class="diff-btn" data-diff="expert">EXPERT</button>
+        </div>
+      </div>
+
+      <div class="cta-buttons">
+        <button class="btn-primary" id="btnStartGame">
+          <span class="btn-glow"></span>
+          <span class="btn-text">⚡ LAUNCH MISSION</span>
+        </button>
+        <button class="btn-secondary" id="btnLeaderboard">🏆 LEADERBOARD</button>
+        <button class="btn-secondary" id="btnInstructions">📡 INSTRUCTIONS</button>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-item"><div class="stat-val" id="statTotalGames">0</div><div class="stat-lbl">MISSIONS</div></div>
+        <div class="stat-item"><div class="stat-val" id="statBestScore">0</div><div class="stat-lbl">BEST SCORE</div></div>
+        <div class="stat-item"><div class="stat-val" id="statRank">—</div><div class="stat-lbl">RANK</div></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ========== SCREEN: MISSION BRIEFING ========== -->
+<div id="screen-briefing" class="screen">
+  <div class="briefing-wrap">
+    <div class="briefing-header">
+      <div class="alert-badge">⚠ CRITICAL ALERT</div>
+      <h2 class="briefing-title">SYSTEM INTEGRITY COMPROMISED</h2>
+      <p class="briefing-sub">Debugging Protocol Initiated — Stand By</p>
+    </div>
+
+    <div class="briefing-body">
+      <div class="briefing-left">
+        <div class="terminal-block">
+          <div class="terminal-bar"><span class="tb-dot red"></span><span class="tb-dot yellow"></span><span class="tb-dot green"></span><span class="tb-title">system_status.log</span></div>
+          <div class="terminal-content" id="terminalLog"></div>
+        </div>
+      </div>
+
+      <div class="briefing-right">
+        <div class="form-group">
+          <label class="form-label">AGENT DESIGNATION</label>
+          <input type="text" id="playerName" class="form-input" placeholder="Enter codename..." maxlength="20" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">TARGET LANGUAGE</label>
+          <div class="lang-grid">
+            <button class="lang-btn active" data-lang="python">🐍 Python</button>
+            <button class="lang-btn" data-lang="javascript">⚡ JavaScript</button>
+            <button class="lang-btn" data-lang="cpp">⚙ C++</button>
+            <button class="lang-btn" data-lang="sql">🗄 SQL</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">MISSION MODE</label>
+          <div class="mode-grid">
+            <button class="mode-btn active" data-mode="syntax">🔍 Syntax Hunt</button>
+            <button class="mode-btn" data-mode="logic">🧠 Logic Fix</button>
+            <button class="mode-btn" data-mode="output">📊 Output Predict</button>
+            <button class="mode-btn" data-mode="speed">⚡ Speed Debug</button>
+            <button class="mode-btn mode-boss" data-mode="boss">💀 Boss Battle</button>
+          </div>
+        </div>
+
+        <div class="mission-summary">
+          <div class="ms-item"><span class="ms-key">DIFFICULTY</span><span class="ms-val" id="msBriefDiff">—</span></div>
+          <div class="ms-item"><span class="ms-key">LANGUAGE</span><span class="ms-val" id="msBriefLang">Python</span></div>
+          <div class="ms-item"><span class="ms-key">TIME LIMIT</span><span class="ms-val" id="msBriefTime">—</span></div>
+          <div class="ms-item"><span class="ms-key">HINTS</span><span class="ms-val" id="msBriefHints">—</span></div>
+        </div>
+
+        <button class="btn-primary full-width" id="btnStartMission">🚀 INITIATE MISSION</button>
+        <button class="btn-ghost full-width" id="btnBackLanding">← BACK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SCREEN: GAMEPLAY ========== -->
+<div id="screen-game" class="screen">
+
+  <!-- TOP HUD -->
+  <div class="hud-top">
+    <div class="hud-left">
+      <div class="hud-item">
+        <div class="hud-label">LEVEL</div>
+        <div class="hud-value" id="hudLevel">1</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-label">SCORE</div>
+        <div class="hud-value neon-green" id="hudScore">0</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-label">COMBO</div>
+        <div class="hud-value neon-blue" id="hudCombo">x1</div>
+      </div>
+    </div>
+    <div class="hud-center">
+      <div class="timer-ring-wrap">
+        <svg class="timer-ring" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="52" class="timer-bg"/>
+          <circle cx="60" cy="60" r="52" class="timer-progress" id="timerCircle"/>
+        </svg>
+        <div class="timer-text" id="hudTimer">60</div>
+        <div class="timer-label">SEC</div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="hud-item">
+        <div class="hud-label">LIVES</div>
+        <div class="hud-value" id="hudLives">❤️❤️❤️</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-label">ACCURACY</div>
+        <div class="hud-value neon-purple" id="hudAccuracy">100%</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-label">HINTS</div>
+        <div class="hud-value" id="hudHints">3</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOSS HEALTH BAR (hidden normally) -->
+  <div class="boss-bar" id="bossBar" style="display:none">
+    <div class="boss-label">⚠ BOSS INTEGRITY</div>
+    <div class="boss-track"><div class="boss-fill" id="bossFill"></div></div>
+    <div class="boss-pct" id="bossPct">100%</div>
+  </div>
+
+  <!-- GAME CONTENT AREA -->
+  <div class="game-content">
+    <!-- LEFT SIDEBAR -->
+    <div class="game-sidebar left-sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-title">🎯 OBJECTIVE</div>
+        <div class="objective-text" id="objectiveText">Find and fix the bug in the code.</div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title">🐛 BUG REPORT</div>
+        <div class="bug-desc" id="bugDescription">Loading...</div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-title">📋 PROGRESS</div>
+        <div class="progress-list" id="progressList"></div>
+      </div>
+      <div class="sidebar-section">
+        <div class="xp-section">
+          <div class="xp-label">XP <span id="xpVal">0</span> / <span id="xpMax">100</span></div>
+          <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+          <div class="rank-badge" id="rankBadge">INTERN DEBUGGER</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CODE EDITOR CENTER -->
+    <div class="code-area">
+      <div class="editor-header">
+        <div class="editor-tabs">
+          <div class="editor-tab active" id="editorTabName">main.py</div>
+          <div class="lang-badge" id="langBadge">Python</div>
+        </div>
+        <div class="editor-controls">
+          <span class="bug-counter">🐛 <span id="bugsFound">0</span>/<span id="bugsTotal">1</span></span>
+        </div>
+      </div>
+
+      <!-- OUTPUT PREDICTION MODE -->
+      <div id="outputPredictArea" style="display:none">
+        <div class="predict-code" id="predictCodeBlock"></div>
+        <div class="predict-question">What will this code output?</div>
+        <div class="predict-options" id="predictOptions"></div>
+      </div>
+
+      <!-- CODE EDITOR -->
+      <div id="codeEditorWrap">
+        <textarea id="codeEditor" class="code-editor" spellcheck="false"></textarea>
+        <div class="line-numbers" id="lineNumbers"></div>
+      </div>
+
+      <!-- HINT PANEL -->
+      <div class="hint-panel" id="hintPanel" style="display:none">
+        <div class="hint-header">💡 HINT</div>
+        <div class="hint-text" id="hintText"></div>
+      </div>
+
+      <!-- FEEDBACK OVERLAY -->
+      <div class="feedback-overlay" id="feedbackOverlay" style="display:none">
+        <div class="feedback-inner" id="feedbackInner"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <div class="game-sidebar right-sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-title">📡 MISSION INFO</div>
+        <div class="info-grid">
+          <div class="info-item"><span class="info-key">MODE</span><span class="info-val" id="infoMode">—</span></div>
+          <div class="info-item"><span class="info-key">LANG</span><span class="info-val" id="infoLang">—</span></div>
+          <div class="info-item"><span class="info-key">DIFF</span><span class="info-val" id="infoDiff">—</span></div>
+          <div class="info-item"><span class="info-key">Q</span><span class="info-val" id="infoQ">1/10</span></div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">🏅 ACHIEVEMENTS</div>
+        <div class="achievements-list" id="achievementsList"></div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-title">📊 THIS RUN</div>
+        <div class="run-stats">
+          <div class="rs-item"><span>Correct</span><span id="rsCorrect" class="neon-green">0</span></div>
+          <div class="rs-item"><span>Wrong</span><span id="rsWrong" class="neon-red">0</span></div>
+          <div class="rs-item"><span>Skipped</span><span id="rsSkipped">0</span></div>
+          <div class="rs-item"><span>Best Combo</span><span id="rsBestCombo" class="neon-blue">x1</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM CONTROLS -->
+  <div class="game-controls">
+    <button class="ctrl-btn btn-submit" id="btnSubmit">✅ SUBMIT FIX</button>
+    <button class="ctrl-btn btn-hint" id="btnHint">💡 HINT (<span id="hintCount">3</span>)</button>
+    <button class="ctrl-btn btn-skip" id="btnSkip">⏭ SKIP</button>
+    <button class="ctrl-btn btn-pause" id="btnPause">⏸ PAUSE</button>
+    <button class="ctrl-btn btn-quit" id="btnQuit">🚪 QUIT</button>
+  </div>
+
+  <!-- SCORE POPUP LAYER -->
+  <div id="scorePopups"></div>
+</div>
+
+<!-- ========== SCREEN: GAME OVER / RESULTS ========== -->
+<div id="screen-results" class="screen">
+  <div class="results-wrap">
+    <div class="results-header">
+      <div class="results-status" id="resultsStatus">MISSION COMPLETE</div>
+      <div class="results-title" id="resultsTitle">SYSTEM RESTORED</div>
+    </div>
+
+    <div class="results-score-display">
+      <div class="score-circle">
+        <div class="score-label">FINAL SCORE</div>
+        <div class="score-number" id="finalScore">0</div>
+        <div class="score-rank" id="finalRank">—</div>
+      </div>
+    </div>
+
+    <div class="results-stats">
+      <div class="rs-grid">
+        <div class="rs-card"><div class="rs-num neon-green" id="resCorrect">0</div><div class="rs-lbl">BUGS FIXED</div></div>
+        <div class="rs-card"><div class="rs-num neon-blue" id="resBestCombo">x1</div><div class="rs-lbl">BEST COMBO</div></div>
+        <div class="rs-card"><div class="rs-num neon-purple" id="resAccuracy">0%</div><div class="rs-lbl">ACCURACY</div></div>
+        <div class="rs-card"><div class="rs-num neon-red" id="resWrong">0</div><div class="rs-lbl">WRONG FIXES</div></div>
+      </div>
+    </div>
+
+    <div class="results-achievements" id="resultsAchievements"></div>
+
+    <div class="results-actions">
+      <button class="btn-primary" id="btnPlayAgain">⚡ PLAY AGAIN</button>
+      <button class="btn-secondary" id="btnViewLeaderboard">🏆 LEADERBOARD</button>
+      <button class="btn-ghost" id="btnMainMenu">🏠 MAIN MENU</button>
+    </div>
+  </div>
+  <canvas id="confettiCanvas"></canvas>
+</div>
+
+<!-- ========== MODAL: LEADERBOARD ========== -->
+<div id="modal-leaderboard" class="modal-overlay" style="display:none">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">🏆 HALL OF FAME</div>
+      <button class="modal-close" id="closeLeaderboard">✕</button>
+    </div>
+    <div class="leaderboard-table">
+      <div class="lb-head"><span>#</span><span>AGENT</span><span>SCORE</span><span>RANK</span><span>DIFF</span></div>
+      <div id="lbEntries"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" id="clearLeaderboard">Clear Records</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MODAL: INSTRUCTIONS ========== -->
+<div id="modal-instructions" class="modal-overlay" style="display:none">
+  <div class="modal-box wide">
+    <div class="modal-header">
+      <div class="modal-title">📡 FIELD MANUAL</div>
+      <button class="modal-close" id="closeInstructions">✕</button>
+    </div>
+    <div class="instructions-content">
+      <div class="inst-grid">
+        <div class="inst-card"><div class="inst-icon">🔍</div><div class="inst-title">SYNTAX HUNT</div><div class="inst-desc">Find and fix syntax errors — missing colons, brackets, semicolons, and typos in code.</div></div>
+        <div class="inst-card"><div class="inst-icon">🧠</div><div class="inst-title">LOGIC FIX</div><div class="inst-desc">Identify logical mistakes: wrong conditions, bad loops, incorrect operators.</div></div>
+        <div class="inst-card"><div class="inst-icon">📊</div><div class="inst-title">OUTPUT PREDICT</div><div class="inst-desc">Read the code and select the correct output from multiple choices.</div></div>
+        <div class="inst-card"><div class="inst-icon">⚡</div><div class="inst-title">SPEED DEBUG</div><div class="inst-desc">30-second rapid-fire mode. Fix as many bugs as possible. Combos multiply your score!</div></div>
+        <div class="inst-card"><div class="inst-icon">💀</div><div class="inst-title">BOSS BATTLE</div><div class="inst-desc">A massive corrupted codebase with multiple hidden bugs. Defeat the boss by fixing them all!</div></div>
+      </div>
+      <div class="inst-scoring">
+        <div class="inst-title" style="margin-bottom:12px">⚡ SCORING SYSTEM</div>
+        <div class="scoring-grid">
+          <div>Base points per fix</div><div class="neon-green">100–300 pts</div>
+          <div>Speed bonus</div><div class="neon-blue">+50% max</div>
+          <div>No-hint bonus</div><div class="neon-purple">+100 pts</div>
+          <div>Combo x2–x10</div><div class="neon-green">Multiplier</div>
+          <div>Difficulty bonus</div><div class="neon-blue">+0/+50/+150</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MODAL: PAUSE ========== -->
+<div id="modal-pause" class="modal-overlay" style="display:none">
+  <div class="modal-box small">
+    <div class="modal-header"><div class="modal-title">⏸ PAUSED</div></div>
+    <div class="pause-options">
+      <button class="btn-primary" id="btnResume">▶ RESUME</button>
+      <button class="btn-secondary" id="btnPauseQuit">🚪 QUIT MISSION</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
